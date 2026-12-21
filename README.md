@@ -147,7 +147,7 @@ This repository hosts the static production build of NeuralLab, served with **Gi
 │   └── neurallab.wasm          # AssemblyScript kernels (ML training, Q-learning, Monte Carlo π)
 ├── icons/                      # PWA / touch icons
 ├── .github/workflows/
-│   └── deploy.yml              # GitHub Actions workflow: publishes the site to GitHub Pages
+│   └── deploy.yml              # GitHub Actions workflow: publishes the site to the gh-pages branch
 └── README.md
 ```
 
@@ -175,14 +175,15 @@ python3 -m http.server 8000
 
 ## Deployment
 
-The site is published with **GitHub Actions** through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+The site is published on **GitHub Pages** from the `gh-pages` branch, and every push to `main` updates it automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. Every push to `main` triggers the workflow (it can also be run manually from the **Actions** tab).
-2. `actions/configure-pages` enables the Pages site on the first run (build type: *GitHub Actions*).
-3. `actions/upload-pages-artifact` packages the repository root (the static build).
-4. `actions/deploy-pages` publishes it to <https://muracciolei.github.io/NeuraLab-/>.
+1. The workflow runs on each push to `main` (it can also be started manually from the **Actions** tab).
+2. [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages) publishes the repository root (the static build, without `.github/` and `README.md`) to the `gh-pages` branch as a fresh single commit.
+3. GitHub Pages serves that branch at <https://muracciolei.github.io/NeuraLab-/>. The included `.nojekyll` file tells Pages to serve every asset unchanged.
 
-Because everything is plain static files, the repository can also be served from a branch instead: set **Settings → Pages → Source** to *Deploy from a branch* → `main` → `/ (root)`. The included `.nojekyll` file makes GitHub Pages serve every asset unchanged.
+The Pages site is configured as **Settings → Pages → Source:** *Deploy from a branch* → branch `gh-pages`, folder `/ (root)`. Pushing a `gh-pages` branch to a public repository without a Pages site enables Pages automatically; no other setup is required.
+
+Because everything is plain static files, the repository root of `main` can also be served directly from any static host.
 
 All URLs in the app (assets, workers, WASM kernel, manifest, service worker scope) are relative, so the build also works from any sub-path or custom domain.
 
