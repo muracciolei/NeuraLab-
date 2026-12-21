@@ -146,6 +146,8 @@ This repository hosts the static production build of NeuralLab, served with **Gi
 ├── wasm/
 │   └── neurallab.wasm          # AssemblyScript kernels (ML training, Q-learning, Monte Carlo π)
 ├── icons/                      # PWA / touch icons
+├── .github/workflows/
+│   └── deploy.yml              # GitHub Actions workflow: publishes the site to GitHub Pages
 └── README.md
 ```
 
@@ -173,11 +175,14 @@ python3 -m http.server 8000
 
 ## Deployment
 
-Pushing to the `main` branch is all that is needed — GitHub Pages serves the repository root:
+The site is published with **GitHub Actions** through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. Repository **Settings → Pages**.
-2. **Source:** *Deploy from a branch* → branch `main`, folder `/ (root)`.
-3. The included `.nojekyll` file makes GitHub Pages serve every asset unchanged.
+1. Every push to `main` triggers the workflow (it can also be run manually from the **Actions** tab).
+2. `actions/configure-pages` enables the Pages site on the first run (build type: *GitHub Actions*).
+3. `actions/upload-pages-artifact` packages the repository root (the static build).
+4. `actions/deploy-pages` publishes it to <https://muracciolei.github.io/NeuraLab-/>.
+
+Because everything is plain static files, the repository can also be served from a branch instead: set **Settings → Pages → Source** to *Deploy from a branch* → `main` → `/ (root)`. The included `.nojekyll` file makes GitHub Pages serve every asset unchanged.
 
 All URLs in the app (assets, workers, WASM kernel, manifest, service worker scope) are relative, so the build also works from any sub-path or custom domain.
 
